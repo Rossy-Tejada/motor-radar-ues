@@ -1,7 +1,4 @@
-// FASE 1: Implementación de estructura base
-// Se usa Box<Nodo> para manejar la recursividad en el Heap.
-// Option permite manejar la ausencia de nodos de forma segura.
-
+// FASE 1 y 2
 #[derive(Debug, Clone)]
 struct Vuelo { id: String, altitud: u32 }
 
@@ -18,4 +15,16 @@ impl Nodo {
     }
 }
 
-fn main() { println!("Radar iniciado: Fase 1 completa"); }
+// FASE 2: Localización de Vuelos
+fn buscar_vuelo(nodo: &Option<Box<Nodo>>, altitud: u32) -> Option<&Vuelo> {
+    match nodo {
+        Some(n) => {
+            if altitud == n.vuelo.altitud { Some(&n.vuelo) }
+            else if altitud < n.vuelo.altitud { buscar_vuelo(&n.izquierdo, altitud) }
+            else { buscar_vuelo(&n.derecho, altitud) }
+        }
+        None => None,
+    }
+}
+
+fn main() { println!("Radar: Fase 2 (Búsqueda) integrada"); }
