@@ -1,4 +1,6 @@
-// MOTOR DE GESTIÓN DE ESPACIO AÉREO - PROYECTO FINAL
+// ESTRUCTURAS DE DATOS - PARCIAL 3
+// Sistema de Control de Radar con Árbol AVL
+
 #[derive(Debug, Clone)]
 struct Vuelo {
     id: String,
@@ -31,7 +33,7 @@ fn obtener_balance(nodo: &Box<Nodo>) -> i32 {
 }
 
 fn rotar_derecha(mut y: Box<Nodo>) -> Box<Nodo> {
-    let mut x = y.izquierdo.take().expect("Error");
+    let mut x = y.izquierdo.take().expect("Error en rotación");
     y.izquierdo = x.derecho.take();
     actualizar_altura(&mut y);
     x.derecho = Some(y);
@@ -40,7 +42,7 @@ fn rotar_derecha(mut y: Box<Nodo>) -> Box<Nodo> {
 }
 
 fn rotar_izquierda(mut x: Box<Nodo>) -> Box<Nodo> {
-    let mut y = x.derecho.take().expect("Error");
+    let mut y = x.derecho.take().expect("Error en rotación");
     x.derecho = y.izquierdo.take();
     actualizar_altura(&mut x);
     y.izquierdo = Some(x);
@@ -81,7 +83,6 @@ fn insertar(nodo_opt: Option<Box<Nodo>>, vuelo: Vuelo) -> Box<Nodo> {
     balancear(nodo)
 }
 
-// FASE 2: Búsqueda
 fn buscar_vuelo(nodo: &Option<Box<Nodo>>, altitud: u32) -> Option<&Vuelo> {
     match nodo {
         Some(n) => {
@@ -93,7 +94,6 @@ fn buscar_vuelo(nodo: &Option<Box<Nodo>>, altitud: u32) -> Option<&Vuelo> {
     }
 }
 
-// FASE 3: Eliminación
 fn extraer_maximo(mut nodo: Box<Nodo>) -> (Box<Nodo>, Option<Box<Nodo>>) {
     match nodo.derecho.take() {
         Some(der) => {
@@ -123,7 +123,6 @@ fn eliminar_vuelo(nodo_opt: Option<Box<Nodo>>, altitud: u32) -> Option<Box<Nodo>
     Some(balancear(nodo))
 }
 
-// FASE 4: Alertas
 fn vuelos_en_rango(nodo: &Option<Box<Nodo>>, min: u32, max: u32, conteo: &mut usize) {
     if let Some(n) = nodo {
         if n.vuelo.altitud >= min && n.vuelo.altitud <= max { *conteo += 1; }
@@ -134,22 +133,25 @@ fn vuelos_en_rango(nodo: &Option<Box<Nodo>>, min: u32, max: u32, conteo: &mut us
 
 fn main() {
     let mut radar: Option<Box<Nodo>> = None;
-    let datos = vec![("AV123", 5000), ("UA456", 3000), ("TA222", 3500)];
+    let datos = vec![("AV123", 5000), ("UA456", 3000), ("TA222", 3500), ("IB101", 2000), ("AF999", 4000), ("AM777", 6000)];
 
     for (id, alt) in datos {
         radar = Some(insertar(radar, Vuelo { id: id.to_string(), altitud: alt }));
     }
 
-    println!("--- RADAR OPERATIVO ---");
+    println!("--- EJECUCIÓN MOTOR RADAR ---");
     if let Some(v) = buscar_vuelo(&radar, 3500) {
-        println!("Fase 2: Vuelo {} encontrado.", v.id);
+        println!("Localización exitosa: Vuelo {} a {} ft.", v.id, v.altitud);
     }
 
     let mut alerta = 0;
-    vuelos_en_rango(&radar, 3000, 4000, &mut alerta);
-    println!("Fase 4: Aviones en riesgo: {}", alerta);
+    vuelos_en_rango(&radar, 3000, 4500, &mut alerta);
+    println!("Zona de Alerta: {} vuelos identificados.", alerta);
 
-    println!("Fase 3: Procesando aterrizaje...");
+    println!("Procesando actualización de aterrizaje...");
     radar = eliminar_vuelo(radar, 3500);
-    println!("Sistema finalizado con éxito.");
+    
+    if radar.is_some() {
+        println!("Estado final: Árbol AVL balanceado.");
+    }
 }
